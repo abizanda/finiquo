@@ -1,0 +1,70 @@
+---
+/* Plantilla base: <head> con SEO (canonical, hreflang, Open Graph), fondo, cabecera con idioma y pie. */
+import type { Lang } from '@/engine/types';
+import { dict, LANGS, RTL } from '@/i18n';
+import '@/styles/global.css';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Rutas equivalentes por idioma, p. ej. { es: '/es/espana/', en: '/en/spain/' }. */
+  alternates: Partial<Record<Lang, string>>;
+  jsonLd?: unknown[];
+}
+const { lang, title, description, alternates, jsonLd = [] } = Astro.props;
+const d = dict(lang);
+const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
+const path = alternates[lang] ?? Astro.url.pathname;
+const canonical = site + path;
+const dir = RTL.includes(lang) ? 'rtl' : 'ltr';
+const OG_LOCALE: Record<Lang, string> = { es: 'es_ES', en: 'en_GB', pt: 'pt_BR', tr: 'tr_TR', ar: 'ar_AR' };
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {LANGS.filter((l) => alternates[l]).map((l) => <link rel="alternate" hreflang={l} href={site + alternates[l]} />)}
+    {alternates.es && <link rel="alternate" hreflang="x-default" href={site + alternates.es} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={d.meta.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#f6f4ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1020" media="(prefers-color-scheme: dark)" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin />
+    {jsonLd.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">{d.nav.skip}</a>
+    <div class="bg" aria-hidden="true"><i class="blob a"></i><i class="blob b"></i><i class="blob c"></i></div>
+    <header class="top">
+      <a class="logo" href={`/${lang}/`} aria-label={d.meta.siteName}><i></i>{d.meta.siteName}</a>
+      <span class="grow"></span>
+      <nav class="lang" aria-label={d.nav.lang}>
+        {LANGS.filter((l) => alternates[l]).map((l) => <a href={alternates[l]} class={l === lang ? 'on' : ''} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined}>{l.toUpperCase()}</a>)}
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="foot">
+      <p>{d.footer.about}</p>
+      <nav aria-label={d.footer.languages}>
+        {LANGS.map((l) => <a href={`/${l}/`} hreflang={l} lang={l}>{d.lang[l]}</a>)}
+      </nav>
+      <p>© {year} {d.meta.siteName}</p>
+    </footer>
+  </body>
+</html>

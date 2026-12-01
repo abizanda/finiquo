@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://finiquo.com/sitemap-index.xml

@@ -1,0 +1,5 @@
+---
+/* Raíz: Astro exige esta página para generar la redirección a /es/ (i18n.redirectToDefaultLocale).
+   El HTML lo escribe Astro; en Netlify, public/_redirects manda antes a /en/ a quien navega en inglés. */
+return Astro.redirect('/es/');
+---

@@ -1,0 +1,6 @@
+# Netlify: la raíz va al idioma del navegador (inglés) o al español por defecto. Sustituye al meta refresh de 2 s de Astro.
+/  /en/  302  Language=en
+/  /pt/  302  Language=pt
+/  /tr/  302  Language=tr
+/  /ar/  302  Language=ar
+/  /es/  302

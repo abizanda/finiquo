@@ -1,0 +1,54 @@
+---
+/* Portada por idioma: elección de país (tarjetas con bandera, nombre del pago y moneda) y explicación breve. */
+import Base from '@/layouts/Base.astro';
+import { Flag } from '@/components/Flag';
+import { COUNTRIES } from '@/engine/countries';
+import { dict, LANGS } from '@/i18n';
+import type { Lang } from '@/engine/types';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const d = dict(lang);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, `/${l}/`]));
+const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'WebApplication', name: d.meta.siteName, applicationCategory: 'FinanceApplication', operatingSystem: 'Web',
+  url: site + `/${lang}/`, description: d.meta.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+}];
+const titleParts = d.hero.title.split(' ');
+---
+<Base lang={lang} title={d.meta.title} description={d.meta.description} alternates={alternates} jsonLd={jsonLd}>
+  <section class="hero">
+    <span class="kicker">{d.hero.kicker}</span>
+    <h1 class="display">{titleParts.slice(0, -2).join(' ')} <em>{titleParts.slice(-2).join(' ')}</em></h1>
+    <p class="sub">{d.hero.subtitle}</p>
+  </section>
+  <h2 class="choose">{d.country.choose}</h2>
+  <div class="countries">
+    {COUNTRIES.map((c) => c.available ? (
+      <a class="country" href={c.slug[lang] ? `/${lang}/${c.slug[lang]}/` : `/en/${c.slug.en}/`} hreflang={c.slug[lang] ? undefined : 'en'}>
+        <span class="row"><Flag code={c.code} /><span class="cur">{c.currency}</span></span>
+        <b>{d.country.names[c.code]}</b>
+        <small>{c.paymentName}</small>
+      </a>
+    ) : (
+      <div class="country soon" title={d.country.soonHint} aria-disabled="true">
+        <span class="row"><Flag code={c.code} /><span class="cur">{d.country.soon}</span></span>
+        <b>{d.country.names[c.code]}</b>
+        <small>{c.paymentName}</small>
+      </div>
+    ))}
+  </div>
+
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">{d.home.howTitle}</h2>
+    <ol class="how-grid">
+      {d.home.how.map((s, i) => <li><i>{i + 1}</i><b>{s.t}</b><p>{s.p}</p></li>)}
+    </ol>
+    <ul class="how-grid trust">
+      {d.home.trust.map((s) => <li><b>{s.t}</b><p>{s.p}</p></li>)}
+    </ul>
+  </section>
+</Base>
